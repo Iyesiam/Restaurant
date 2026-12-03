@@ -64,3 +64,16 @@ export function Toggle({
     </button>
   );
 }
+
+/** A switch with its words beside it; tapping the words flips it too. */
+export function ToggleRow({ state, onChange, label, hint, size = "md", className }: { state: ToggleState; onChange: () => void; label: string; hint?: string; size?: "sm" | "md"; className?: string }) {
+  return (
+    <div className={cn("inline-flex items-center gap-2.5", className)}>
+      <Toggle state={state} onChange={onChange} label={label} size={size} />
+      <button type="button" onClick={onChange} className="min-w-0 text-left" tabIndex={-1} aria-hidden>
+        <span className="block text-sm font-medium text-ink">{label}</span>
+        {hint && <span className="block text-xs text-muted">{hint}</span>}
+      </button>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { FileClock, KeyRound, LayoutDashboard, Settings, ShieldCheck, UserRound, UsersRound } from "lucide-react";
+import { Bike, ChefHat, FileClock, KeyRound, LayoutDashboard, QrCode, ReceiptText, Settings, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import { P } from "./permissions";
 import type { Me } from "./types";
 
@@ -24,6 +24,15 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Overview",
     items: [{ name: "Home", href: "/dashboard", icon: LayoutDashboard }],
+  },
+  {
+    label: "Service",
+    items: [
+      { name: "Orders", href: "/board", icon: ReceiptText, anyPermission: [P.WORK_ORDERS, P.MANAGE_ORDERS] },
+      { name: "Kitchen", href: "/kitchen", icon: ChefHat, anyPermission: [P.WORK_ORDERS, P.MANAGE_ORDERS] },
+      { name: "Deliveries", href: "/deliveries", icon: Bike, anyPermission: [P.WORK_ORDERS, P.MANAGE_ORDERS] },
+      { name: "Tables", href: "/tables", icon: QrCode, anyPermission: [P.WORK_ORDERS, P.MANAGE_ORDERS, P.MANAGE_BRANCHES] },
+    ],
   },
   {
     label: "Access control",

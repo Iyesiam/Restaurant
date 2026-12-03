@@ -2,14 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, LayoutDashboard, ReceiptText, Store } from "lucide-react";
+import { Bike, ChefHat, ChevronRight, LayoutDashboard, QrCode, ReceiptText, Store } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { IconCircle } from "@/components/ui/IconCircle";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Bone } from "@/components/ui/Skeleton";
-import { api } from "@/lib/api";
+import { SummaryTiles } from "@/components/orders/SummaryTiles";
+import { useBranchScope } from "@/components/orders/useBranchScope";
+import { api, query } from "@/lib/api";
+import type { OrderSummary } from "@/lib/staffOrders";
 import { firstName, formatDateTime, formatMoney } from "@/lib/format";
 import { P } from "@/lib/permissions";
 
@@ -71,13 +74,54 @@ function CustomerHome() {
   );
 }
 
-/** Staff: the orders board and the setup pages come in the next steps of the build. */
+const STAFF_LINKS = [
+  { href: "/board", icon: ReceiptText, title: "Orders board", hint: "Accept new orders and move each one along" },
+  { href: "/kitchen", icon: ChefHat, title: "Kitchen", hint: "What to cook, oldest first, big enough for the pass" },
+  { href: "/deliveries", icon: Bike, title: "Deliveries", hint: "Riders and where each delivery goes, on a map" },
+  { href: "/tables", icon: QrCode, title: "Tables and QR codes", hint: "Print a table's code for customers to order" },
+];
+
+/** Staff: today at their branch (or every branch, for head office), and the pages they work in. */
 function StaffHome() {
-  const { user } = useAuth();
+  const { user, can } = useAuth();
+  const scope = useBranchScope();
+  const works = can(P.WORK_ORDERS) || can(P.MANAGE_ORDERS);
+  const [summary, setSummary] = useState<OrderSummary | null>(null);
+  useEffect(() => {
+    if (!works || !scope.ready || scope.noBranch) return;
+    const load = () =>
+      api<{ summary: OrderSummary }>(`/admin/orders/summary${query({ branchId: scope.branchId ?? undefined })}`, { quiet: true })
+        .then((r) => setSummary(r.summary))
+        .catch(() => {});
+    load();
+    const t = setInterval(load, 30_000);
+    return () => clearInterval(t);
+  }, [works, scope.ready, scope.noBranch, scope.branchId]);
+
   return (
     <>
-      <PageHeader icon={LayoutDashboard} title={`Hello, ${firstName(user.fullName)}`} subtitle={user.branchName ? `${user.branchName}` : "Head office"} />
-      <p className="rounded-card bg-surface p-6 text-sm text-muted shadow-card">The orders board, the menu and the branches arrive here next. Your pages are in the menu on the left.</p>
+      <PageHeader icon={LayoutDashboard} title={`Hello, ${firstName(user.fullName)}`} subtitle={scope.branchName ?? (scope.headOffice ? "Head office: every branch" : "Head office")} />
+      {works && scope.noBranch && <p className="rounded-card bg-surface p-6 text-sm text-muted shadow-card">You are not in a branch yet. Ask head office to put you in one; its orders then show here.</p>}
+      {works && !scope.noBranch && (
+        <div className="space-y-5">
+          <SummaryTiles summary={summary} />
+          <ul className="hd-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {STAFF_LINKS.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="group flex h-full items-start gap-3 rounded-card bg-surface p-5 shadow-card transition-transform hover:-translate-y-0.5">
+                  <IconCircle icon={l.icon} size="xl" tone="brand" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-ink group-hover:text-brand-strong">{l.title}</span>
+                    <span className="mt-0.5 block text-sm text-muted">{l.hint}</span>
+                  </span>
+                  <ChevronRight className="mt-2 size-4 text-faint" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {!works && <p className="rounded-card bg-surface p-6 text-sm text-muted shadow-card">Your pages are in the menu on the left.</p>}
     </>
   );
 }

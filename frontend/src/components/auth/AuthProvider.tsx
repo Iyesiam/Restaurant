@@ -85,3 +85,9 @@ export function RequirePermission({ permission, children }: { permission: string
   const { can } = useAuth();
   return can(permission) ? <>{children}</> : <NoAccess />;
 }
+
+/** Page guard: renders the page for users who hold any of these permissions. */
+export function RequireAnyPermission({ permissions, children }: { permissions: string[]; children: ReactNode }) {
+  const { can } = useAuth();
+  return permissions.some(can) ? <>{children}</> : <NoAccess />;
+}

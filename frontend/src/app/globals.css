@@ -42,6 +42,7 @@
   --color-warning: #a45f00;
   --color-danger: #c8281b;
   --color-on-danger: #ffffff;
+  --color-on-success: #ffffff; /* text and icons on a success fill */
   --color-success-soft: color-mix(in oklab, var(--color-success) 11%, var(--color-surface));
   --color-warning-soft: color-mix(in oklab, var(--color-warning) 12%, var(--color-surface));
   --color-danger-soft: color-mix(in oklab, var(--color-danger) 9%, var(--color-surface));
@@ -105,6 +106,7 @@
     --color-warning: #e9a23b;
     --color-danger: #ff6b5e;
     --color-on-danger: #171614;
+    --color-on-success: #171614;
     --color-success-soft: color-mix(in oklab, var(--color-success) 15%, var(--color-surface));
     --color-warning-soft: color-mix(in oklab, var(--color-warning) 15%, var(--color-surface));
     --color-danger-soft: color-mix(in oklab, var(--color-danger) 15%, var(--color-surface));
@@ -494,3 +496,14 @@
 /* a row that scrolls sideways on phones without a visible scrollbar */
 .ra-scroll-x { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .ra-scroll-x::-webkit-scrollbar { display: none; }
+
+/* ── Printing table QR codes (app/(app)/tables) ─── */
+/* the sheet sits straight in <body>; when printing, it is the only thing shown */
+.qr-sheet { display: none; }
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  body > *:not(.qr-sheet) { display: none !important; }
+  .qr-sheet { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8mm; color: #171614; }
+  .qr-card { break-inside: avoid; border: 1px solid #d6d3cd; border-radius: 6mm; padding: 8mm; text-align: center; }
+}

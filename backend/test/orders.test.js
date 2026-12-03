@@ -237,3 +237,11 @@ test("staff notes stay among staff; a reply reaches the customer; a cancellation
   assert.equal(cancelled.status, 200);
   assert.equal((await api("GET", `/public/orders/${placed.body.key}`)).body.order.cancelReason, "The kitchen ran out of soda");
 });
+
+test("branch staff read their own branch's tables and QR codes, not another branch's", async () => {
+  const own = await api("GET", `/admin/branches/${branch.id}`, { token: waiter.token });
+  assert.equal(own.status, 200);
+  assert.ok(own.body.tables.some((t) => t.qrKey === tableKey));
+  assert.equal((await api("GET", `/admin/branches/${branch.id}`, { token: otherStaff.token })).status, 404);
+  assert.equal((await api("GET", `/admin/branches/${otherBranch.id}`, { token: admin.token })).status, 200);
+});

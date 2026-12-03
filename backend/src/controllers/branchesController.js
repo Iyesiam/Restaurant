@@ -106,9 +106,12 @@ export async function getBranches(req, res) {
   res.json({ ...result, branches: result.branches.map(withState) });
 }
 
-// GET /admin/branches/:id — with its tables
+// GET /admin/branches/:id — with its tables. Branch staff read only their own
+// branch: its tables' QR codes let anyone order to those tables.
 export async function getBranch(req, res) {
   const branch = await loadBranch(req);
+  const headOffice = [P.MANAGE_BRANCHES, P.MANAGE_MENU, P.MANAGE_ORDERS].some((p) => req.user.permissions.includes(p));
+  if (!headOffice && req.user.branchId !== branch.id) throw new HttpError(404, "Branch not found");
   res.json({ branch: withState(branch), tables: await tablesOf(branch.id) });
 }
 
