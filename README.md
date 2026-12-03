@@ -1,0 +1,76 @@
+# Servia
+
+Restaurant ordering across several branches: customers order **at the table** (by scanning the table's QR code), **for pick-up**, or **for delivery**, from their phone, with or without an account, and follow their order from a private link. Each branch's staff work their own orders; head office runs the menu, the branches and the staff.
+
+- **[backend/](backend/)**: the API (Node, Express, MySQL).
+- **frontend/**: the website (Next.js), built in the next step. Made for phones first, so it feels like an app there, and for every other screen too.
+- **[legacy/](legacy/)**: the old FoodX PHP version, kept for reference. This repository merges it with the old `Restaurant-menu` and `bookmenu` repositories.
+
+Built on the same foundation as RoadAlert, HelpDesk and DoDs: the same structure, roles, audit log, migrations and theme.
+
+| Part | Status |
+|---|---|
+| Accounts and access (RBAC) | Done: the first sign-up is the super admin; super admin > head office (admins) > branch staff > customers; custom roles held to their level |
+| Branches | Done: opening hours (several openings a day, past midnight), how customers can order at each (table, pick-up, delivery), delivery area, fee and minimum, preparation time, pausing orders for a while, tables with QR codes (a new code retires a copied one) |
+| Menu | Done: categories, dishes with photos, options (size, extras…) with their limits and prices; each branch can leave a dish off, charge its own price, or mark it sold out |
+| Ordering | Done (API): prices worked out on the server from the branch's menu; at the table by QR code, pick-up now or later, delivery within the area; checks for opening hours, pauses, sold-out dishes and options; the private link to follow it, cancel before it is accepted, and write to the branch; find it again by reference and phone |
+| Staff orders | Done (API): each branch's board, most urgent first; forward along the order's way (accepted, preparing, ready, on the way, served/collected/delivered) or cancelled with a reason; riders of the branch; payment at the counter or on delivery; notes or replies |
+| Still to come | The website (ordering on phones, following an order, the staff console, menu and branch pages), dashboards and exports, the landing page; with the owner's accounts: MoMo and Airtel Money payments, SMS |
+
+## How an order goes
+
+1. A **customer** scans their table's QR code, or picks a branch and how they want their order (pick-up now or later, or delivery to a place on the map). No account is needed; with one, their orders stay together and their name and phone fill in by themselves.
+2. They choose dishes and options; the server works out every price from that branch's menu. They get a reference (`SV7K3M9Q`) and a private link to follow the order.
+3. The **branch's staff** accept it, prepare it, mark it ready, and serve it, hand it over, or send it with a rider. The customer sees each step. Until the branch accepts it, the customer can cancel it.
+4. Payment is taken at the counter, or by the rider on delivery, and marked on the order. Head office can refund.
+
+## Backend
+
+Node.js 22, Express, MySQL 8+.
+
+```bash
+cd backend
+npm install
+cp .env.example .env     # set DB_* for your MySQL
+npm run dev              # http://localhost:5100
+```
+
+There is no setup step. When the server starts it creates the database if needed, applies any new migrations (`migrations/*.sql`, once each, in order), and syncs the roles and permissions defined in `src/config/permissions.js`. Then sign up: the first account becomes the super admin, who adds the branches, the menu and the staff.
+
+- `npm test`: the integration tests. They use their own database (`servia_test`), created and emptied by the tests, so your data is never touched.
+- `npm run migrate`: apply migrations without starting the server.
+
+### Settings (`backend/.env`)
+
+`.env` holds secrets and is never committed; `.env.example` lists every setting.
+
+| Setting | What it is |
+|---|---|
+| `NODE_ENV` | `development` or `production` (production makes cookies HTTPS-only) |
+| `PORT` | Port the API listens on (default 5100) |
+| `FRONTEND_ORIGIN` | The website's address; cookies are only accepted from here (default `http://localhost:3040`) |
+| `DB_HOST`, `DB_PORT` | MySQL server address and port |
+| `DB_USER`, `DB_PASSWORD` | MySQL login |
+| `DB_NAME` | Database name (default `servia`); created if missing |
+| `SESSION_TTL_HOURS` | How long a sign-in lasts (default 12) |
+| `SESSION_REMEMBER_DAYS` | How long with "Keep me signed in" (default 30) |
+| `COOKIE_SAMESITE` | `lax` unless the website and API are on different sites |
+| `AUTH_RATE_LIMIT` | Sign-in and sign-up attempts per IP address every 15 minutes (default 20) |
+| `ORDER_RATE_LIMIT` | Orders (and lost-link lookups) one IP address may place per hour (default 20) |
+| `CONVERSATION_RATE_LIMIT` | Messages one IP address may send from its orders' pages per hour (default 30) |
+| `STORAGE_DIR` | Where photos of dishes and branches are kept, relative to `backend/` (default `storage`). **Back this folder up** with the database |
+| `MAX_UPLOAD_MB` | Largest photo, in megabytes (default 8) |
+| `UPLOAD_RATE_LIMIT` | Photos one IP address may upload per hour (default 60) |
+| `LOCAL_UTC_OFFSET` | Local time for opening hours and statistics, e.g. `+02:00` (Rwanda, the default) |
+| `TRUST_PROXY` | `loopback` when the website's `/api` proxy runs on the same machine; the number of proxies in front when hosted |
+
+## Roles and permissions
+
+Defined in code (`backend/src/config/permissions.js`) and synced at every start; the UI can assign them to roles but never invent new ones. Every role has a level, and each level only manages the ones below it:
+
+- **Super admin**: the first account. Holds everything, makes head office accounts, and is invisible to everyone else.
+- **Admin (head office)**: every branch, the menu and prices, staff, every order (including cancelling and refunds), statistics, audit log.
+- **Staff**: works at one branch: its orders, marking dishes sold out, pausing orders in a rush, looking up customers. Custom roles (kitchen, cashier, rider) can be made from these permissions.
+- **Customer**: optional; signs up to keep their orders together. Their own orders only. Anyone can order without an account.
+
+A custom role can only hold permissions of its level, and nobody can hand out access they do not have themselves.
