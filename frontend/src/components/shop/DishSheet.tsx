@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Flame, Leaf, Minus, Pencil, Plus, ShoppingBag, Users, Zap } from "lucide-react";
+import { Check, Clock, Flame, Leaf, Minus, Pencil, Plus, ShoppingBag, Users, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { IconCircle } from "@/components/ui/IconCircle";
 import { Sheet } from "@/components/ui/Sheet";
@@ -18,20 +18,6 @@ function ruleOf(g: OptionGroup) {
   return `Choose ${g.minChoices} to ${g.maxChoices}`;
 }
 
-/** The dish's tags: vegetarian, spicy, calories, how many it serves. */
-export function DishTags({ dish, className }: { dish: MenuDish; className?: string }) {
-  const any = dish.isVegetarian || dish.isSpicy || dish.calories || dish.serves;
-  if (!any) return null;
-  return (
-    <div className={cn("flex flex-wrap gap-1.5", className)}>
-      {dish.isVegetarian && <Badge icon={Leaf}>Vegetarian</Badge>}
-      {dish.isSpicy && <Badge icon={Flame}>Spicy</Badge>}
-      {!!dish.calories && <Badge icon={Zap}>{dish.calories} kcal</Badge>}
-      {!!dish.serves && <Badge icon={Users}>Serves {dish.serves}</Badge>}
-    </div>
-  );
-}
-
 /**
  * One dish, to choose its options and add it: the photo, what it is, each
  * option group with its rule, how many, a note for the kitchen, and the add
@@ -41,11 +27,14 @@ export function DishTags({ dish, className }: { dish: MenuDish; className?: stri
 export function DishSheet({
   dish,
   categoryIconName,
+  readyIn,
   onClose,
   onAdd,
 }: {
   dish: MenuDish | null;
   categoryIconName?: string;
+  /** the branch's preparation time, in minutes */
+  readyIn?: number;
   onClose: () => void;
   onAdd: (line: { choiceIds: number[]; quantity: number; note: string | null; unitPrice: number; optionsText: string | null }) => void;
 }) {
@@ -65,6 +54,12 @@ export function DishSheet({
   if (!dish) return null;
 
   const unit = unitPriceOf(dish, chosen);
+  // the facts as tiles: how soon, how filling, for how many
+  const facts = [
+    readyIn ? { icon: Clock, label: "Ready in", value: `~${readyIn} min` } : null,
+    dish.calories ? { icon: Zap, label: "Energy", value: `${dish.calories} kcal` } : null,
+    dish.serves ? { icon: Users, label: "Serves", value: `${dish.serves} ${dish.serves === 1 ? "person" : "people"}` } : null,
+  ].filter(Boolean) as { icon: typeof Clock; label: string; value: string }[];
   const Icon = categoryIcon(categoryIconName);
 
   const toggle = (g: OptionGroup, id: number) => {
@@ -128,22 +123,45 @@ export function DishSheet({
         </div>
       }
     >
-      {/* the dish on a tinted card, the photo floating in it (the featured-card idea) */}
-      <div className="relative bg-brand-soft px-5 pt-10 pb-6">
-        <div className="mx-auto flex size-44 items-center justify-center overflow-hidden rounded-full bg-surface shadow-pop ring-8 ring-surface/60">
-          {dish.photoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={dish.photoUrl} alt="" className="size-full object-cover" />
-          ) : (
-            <Icon className="size-16 text-brand-strong" aria-hidden />
-          )}
+      {/* the dish: a full-width photo when it has one (the dish-detail shots), else its icon on a tinted card */}
+      {dish.photoUrl ? (
+        <div className="relative aspect-[4/3] max-h-[44dvh] w-full overflow-hidden bg-subtle">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={dish.photoUrl} alt="" className="size-full object-cover" />
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-surface to-transparent" aria-hidden />
         </div>
-        <h2 className="mt-5 text-center text-2xl leading-tight font-semibold tracking-tight text-ink">{dish.name}</h2>
-        <p className="mt-1 text-center text-lg font-semibold text-brand-strong">
-          <Price amount={dish.price} />
-        </p>
-        {dish.description && <p className="mx-auto mt-2 max-w-sm text-center text-sm leading-relaxed text-ink-2">{dish.description}</p>}
-        <DishTags dish={dish} className="mt-3 justify-center" />
+      ) : (
+        <div className="bg-brand-soft px-5 pt-10 pb-8">
+          <div className="mx-auto flex size-36 items-center justify-center rounded-full bg-surface shadow-pop ring-8 ring-surface/60">
+            <Icon className="size-14 text-brand-strong" aria-hidden />
+          </div>
+        </div>
+      )}
+      <div className="px-5 pt-4">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-2xl leading-tight font-semibold tracking-tight text-ink">{dish.name}</h2>
+          <p className="shrink-0 pt-1 text-lg font-semibold text-brand-strong tabular-nums">
+            <Price amount={dish.price} />
+          </p>
+        </div>
+        {dish.description && <p className="mt-1.5 text-sm leading-relaxed text-muted">{dish.description}</p>}
+        {facts.length > 0 && (
+          <dl className={cn("mt-4 grid gap-2", facts.length === 1 ? "grid-cols-1" : facts.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
+            {facts.map((f) => (
+              <div key={f.label} className="rounded-panel border border-line p-3">
+                <IconCircle icon={f.icon} size="sm" tone="brand" />
+                <dt className="mt-2 text-[11px] text-muted">{f.label}</dt>
+                <dd className="text-base font-semibold text-ink">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {(dish.isVegetarian || dish.isSpicy) && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {dish.isVegetarian && <Badge icon={Leaf}>Vegetarian</Badge>}
+            {dish.isSpicy && <Badge icon={Flame}>Spicy</Badge>}
+          </div>
+        )}
       </div>
 
       <div className="space-y-6 px-5 py-5">

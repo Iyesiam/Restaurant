@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Flame, Info, LayoutGrid, Leaf, MapPin, Plus, Search, ShoppingBag, Sparkles, Store, X } from "lucide-react";
+import { ArrowRight, Flame, Info, LayoutGrid, Leaf, MapPin, Plus, Search, ShoppingBag, Sparkles, Store, Users, X, Zap } from "lucide-react";
 import { Note } from "@/components/ui/Card";
 import { useConfirm } from "@/components/ui/Confirm";
 import { IconCircle } from "@/components/ui/IconCircle";
@@ -74,6 +74,57 @@ function DishCard({ dish, iconName, onOpen, onQuickAdd }: { dish: MenuDish; icon
           )}
         </div>
       </div>
+    </li>
+  );
+}
+
+/** A dish as a row, for phones: the plate photo, what it is, the price in the accent and a round + (the "My order" shots). */
+function DishRow({ dish, iconName, onOpen, onQuickAdd }: { dish: MenuDish; iconName: string; onOpen: () => void; onQuickAdd: () => void }) {
+  const Icon = categoryIcon(iconName);
+  const needsChoice = dish.optionGroups.some((g) => g.minChoices > 0);
+  const tags = [
+    dish.isVegetarian && { icon: Leaf, text: "Veg" },
+    dish.isSpicy && { icon: Flame, text: "Spicy" },
+    !!dish.calories && { icon: Zap, text: `${dish.calories} kcal` },
+    !!dish.serves && { icon: Users, text: `Serves ${dish.serves}` },
+  ].filter(Boolean) as { icon: typeof Leaf; text: string }[];
+  return (
+    <li className={cn("flex items-center gap-3 rounded-card bg-surface p-2.5 pr-3 shadow-card", dish.soldOut && "opacity-60")}>
+      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`${dish.name}: see and choose`}>
+        <span className="flex size-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-soft shadow-pop ring-4 ring-subtle">
+          {dish.photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={dish.photoUrl} alt="" loading="lazy" className="size-full object-cover" />
+          ) : (
+            <Icon className="size-7 text-brand-strong" aria-hidden />
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-1 text-[15px] font-semibold text-ink">{dish.name}</span>
+          {tags.length > 0 ? (
+            <span className="mt-0.5 flex flex-wrap gap-x-2.5 text-[11px] font-medium text-muted">
+              {tags.slice(0, 2).map((t) => (
+                <span key={t.text} className="inline-flex items-center gap-1">
+                  <t.icon className="size-3" aria-hidden /> {t.text}
+                </span>
+              ))}
+            </span>
+          ) : (
+            dish.description && <span className="mt-0.5 line-clamp-1 text-xs text-muted">{dish.description}</span>
+          )}
+          <span className="mt-1 block text-[15px] font-semibold text-brand-strong tabular-nums">{dish.soldOut ? <span className="text-sm text-muted">Sold out</span> : <Price amount={dish.price} />}</span>
+        </span>
+      </button>
+      {!dish.soldOut && (
+        <button
+          type="button"
+          onClick={needsChoice ? onOpen : onQuickAdd}
+          aria-label={needsChoice ? `Choose options for ${dish.name}` : `Add ${dish.name}`}
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand shadow-pop transition-transform active:scale-90"
+        >
+          <Plus className="size-5" strokeWidth={2.5} aria-hidden />
+        </button>
+      )}
     </li>
   );
 }
@@ -273,14 +324,14 @@ export function BranchMenu({ branch, categories, table = null }: { branch: Publi
                     aria-pressed={on}
                     onClick={() => setCategory(c.id)}
                     className={cn(
-                      "flex w-24 flex-col items-center gap-1.5 rounded-[22px] border px-2 py-3 text-center transition-colors active:scale-95",
+                      "flex h-12 items-center gap-2 rounded-full border pr-4 pl-1 whitespace-nowrap transition-colors active:scale-95 sm:h-auto sm:w-24 sm:flex-col sm:gap-1.5 sm:rounded-[22px] sm:px-2 sm:py-3 sm:text-center",
                       on ? "border-brand bg-brand text-on-brand" : "border-line bg-surface text-ink-2 hover:border-faint",
                     )}
                   >
-                    <span className={cn("flex size-11 items-center justify-center rounded-full", on ? "bg-white/20" : "bg-brand-soft text-brand-strong")}>
-                      <Icon className="size-5" aria-hidden />
+                    <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full sm:size-11", on ? "bg-white/20" : "bg-brand-soft text-brand-strong")}>
+                      <Icon className="size-[18px] sm:size-5" aria-hidden />
                     </span>
-                    <span className="line-clamp-1 text-xs font-semibold">{c.name}</span>
+                    <span className="text-sm font-semibold sm:line-clamp-1 sm:text-xs">{c.name}</span>
                   </button>
                 </li>
               );
@@ -295,7 +346,7 @@ export function BranchMenu({ branch, categories, table = null }: { branch: Publi
               <IconCircle icon={Sparkles} size="md" tone="brand" /> Popular
             </h2>
             <div className="ra-scroll-x -mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6">
-              <ul className="flex gap-3 pb-4 [&>li]:w-44 [&>li]:shrink-0 sm:[&>li]:w-52">
+              <ul className="flex gap-3 pt-1 pb-4 [&>li]:w-44 [&>li]:shrink-0 sm:[&>li]:w-52">
                 {featured.map(({ dish, icon }) => (
                   <DishCard
                     key={dish.id}
@@ -323,7 +374,18 @@ export function BranchMenu({ branch, categories, table = null }: { branch: Publi
                 <IconCircle icon={categoryIcon(c.icon)} size="md" tone="subtle" /> {c.name}
                 <span className="text-sm font-normal text-muted">{c.dishes.length}</span>
               </h2>
-              <ul className="hd-stagger grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-3 xl:grid-cols-4">
+              <ul className="hd-stagger mt-3 space-y-2.5 sm:hidden">
+                {c.dishes.map((dish) => (
+                  <DishRow
+                    key={dish.id}
+                    dish={dish}
+                    iconName={c.icon}
+                    onOpen={() => setOpen({ dish, icon: c.icon })}
+                    onQuickAdd={() => add(dish, { choiceIds: [], quantity: 1, note: null, unitPrice: unitPriceOf(dish, []), optionsText: null })}
+                  />
+                ))}
+              </ul>
+              <ul className="hd-stagger hidden gap-x-3 gap-y-1 sm:grid sm:grid-cols-3 xl:grid-cols-4">
                 {c.dishes.map((dish) => (
                   <DishCard
                     key={dish.id}
@@ -365,11 +427,11 @@ export function BranchMenu({ branch, categories, table = null }: { branch: Publi
       )}
       <Sheet open={cartOpen} onClose={() => setCartOpen(false)} label="Your order">
         <div className="p-5 pt-8">
-          <CartPanel branch={branch} onCheckout={() => setCartOpen(false)} />
+          <CartPanel branch={branch} onCheckout={() => setCartOpen(false)} onMore={() => setCartOpen(false)} />
         </div>
       </Sheet>
 
-      <DishSheet dish={open?.dish ?? null} categoryIconName={open?.icon} onClose={() => setOpen(null)} onAdd={(line) => open && add(open.dish, line)} />
+      <DishSheet dish={open?.dish ?? null} categoryIconName={open?.icon} readyIn={branch.prepMinutes} onClose={() => setOpen(null)} onAdd={(line) => open && add(open.dish, line)} />
 
     </div>
   );
