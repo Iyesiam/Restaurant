@@ -3,7 +3,7 @@
 Restaurant ordering across several branches: customers order **at the table** (by scanning the table's QR code), **for pick-up**, or **for delivery**, from their phone, with or without an account, and follow their order from a private link. Each branch's staff work their own orders; head office runs the menu, the branches and the staff.
 
 - **[backend/](backend/)**: the API (Node, Express, MySQL).
-- **frontend/**: the website (Next.js), built in the next step. Made for phones first, so it feels like an app there, and for every other screen too.
+- **[frontend/](frontend/)**: the website (Next.js). Made for phones first, so it feels like an app there (full screen, a floating tab bar, sheets that rise from the bottom, can be added to the home screen), and for every other screen too.
 - **[legacy/](legacy/)**: the old FoodX PHP version, kept for reference. This repository merges it with the old `Restaurant-menu` and `bookmenu` repositories.
 
 Built on the same foundation as RoadAlert, HelpDesk and DoDs: the same structure, roles, audit log, migrations and theme.
@@ -14,8 +14,10 @@ Built on the same foundation as RoadAlert, HelpDesk and DoDs: the same structure
 | Branches | Done: opening hours (several openings a day, past midnight), how customers can order at each (table, pick-up, delivery), delivery area, fee and minimum, preparation time, pausing orders for a while, tables with QR codes (a new code retires a copied one) |
 | Menu | Done: categories, dishes with photos, options (size, extras…) with their limits and prices; each branch can leave a dish off, charge its own price, or mark it sold out |
 | Ordering | Done (API): prices worked out on the server from the branch's menu; at the table by QR code, pick-up now or later, delivery within the area; checks for opening hours, pauses, sold-out dishes and options; the private link to follow it, cancel before it is accepted, and write to the branch; find it again by reference and phone |
+| Currencies | Done (API): the menu and orders are in RWF; head office keeps exchange rates (1 USD = 1,450 RWF) and chooses which currencies customers can switch to, to see prices in theirs (as the INDIArts gallery does) |
 | Staff orders | Done (API): each branch's board, most urgent first; forward along the order's way (accepted, preparing, ready, on the way, served/collected/delivered) or cancelled with a reason; riders of the branch; payment at the counter or on delivery; notes or replies |
-| Still to come | The website (ordering on phones, following an order, the staff console, menu and branch pages), dashboards and exports, the landing page; with the owner's accounts: MoMo and Airtel Money payments, SMS |
+| Ordering website | Done: choosing a branch (open, busy or closed, and when it opens), a branch's menu (banner, pick-up or delivery, search, category tiles, popular dishes, dish cards), choosing a dish's options in a sheet, the cart (beside the menu on wide screens, a sheet on phones), checkout (now or a later time when open, delivery to a pin on the map, details filled in for signed-in customers), the orders placed from this phone; prices in the customer's currency |
+| Still to come | Following an order, the staff console, menu and branch pages, dashboards and exports, the landing page; with the owner's accounts: MoMo and Airtel Money payments, SMS |
 
 ## How an order goes
 
@@ -63,6 +65,23 @@ There is no setup step. When the server starts it creates the database if needed
 | `UPLOAD_RATE_LIMIT` | Photos one IP address may upload per hour (default 60) |
 | `LOCAL_UTC_OFFSET` | Local time for opening hours and statistics, e.g. `+02:00` (Rwanda, the default) |
 | `TRUST_PROXY` | `loopback` when the website's `/api` proxy runs on the same machine; the number of proxies in front when hosted |
+
+## Frontend
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev              # http://localhost:3040
+```
+
+The browser only talks to the website: `/api/*` is forwarded to the backend, so the session cookie stays first-party. `API_URL` (in `.env.local`) says where the backend runs, and the map settings are in `.env.example`. Checks: `npm run typecheck` and `npm run lint`.
+
+| Who | Pages |
+|---|---|
+| Anyone, no account | The branches (`/order`), a branch's menu (`/b/…`), a table's QR code (`/t/…`), checkout, the orders placed from this phone (`/orders`) |
+| Everyone signed in | Home, My profile, Settings (light or dark mode, accent colour) |
+| Head office | Users, Roles, Permissions, Audit log (the orders board, menu and branch pages come next) |
 
 ## Roles and permissions
 

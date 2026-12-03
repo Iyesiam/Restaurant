@@ -30,6 +30,10 @@ export const PERMISSIONS = [
   { name: "manage_menu", module: "menu", tiers: ADMIN, description: "Create and edit categories, dishes, their options, photos and prices, and each branch's menu" },
   { name: "manage_branches", module: "branches", tiers: ADMIN, description: "Create and edit branches, their opening hours, delivery area and tables" },
 
+  // Currencies customers can see prices in (the menu and orders stay in RWF)
+  { name: "view_exchange_rates", module: "currencies", tiers: ADMIN, description: "See the exchange rates customers' prices are shown at" },
+  { name: "manage_exchange_rates", module: "currencies", tiers: ADMIN, description: "Add currencies, update their exchange rates, and choose which customers can switch to" },
+
   { name: "view_statistics", module: "statistics", tiers: ADMIN, description: "View the dashboards, sales and exports" },
   { name: "view_audit_logs", module: "system", tiers: ADMIN, description: "View the audit log" },
 ];

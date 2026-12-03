@@ -1,5 +1,6 @@
 import { P } from "../config/permissions.js";
 import { activeBranches, findBranch, findBranchBySlug, findTableByQr } from "../db/branches.js";
+import { publicCurrencies } from "../db/exchangeRates.js";
 import { branchMenu } from "../db/menu.js";
 import { REFERENCE_RE, addUpdate, findKeyByPhone, findOrder, findOrderByKey, lockOrder, ordersOf, setStatus } from "../db/orders.js";
 import { withTransaction } from "../db/pool.js";
@@ -34,6 +35,11 @@ async function byKey(req) {
   const order = await findOrderByKey(req.params.key);
   if (!order) throw new HttpError(404, "This link does not open an order. Check that it was copied in full.");
   return order;
+}
+
+// GET /public/currencies — what customers can see prices in: RWF, then each active rate
+export async function currencies(req, res) {
+  res.json({ currencies: await publicCurrencies() });
 }
 
 // GET /public/branches

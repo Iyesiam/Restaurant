@@ -11,6 +11,7 @@ export const PASSWORD = "correct-horse-battery";
 // Children first: these tables keep their rows when a user is deleted (RESTRICT)
 const TABLES = [
   "audit_log",
+  "exchange_rates",
   "order_updates",
   "order_items",
   "orders",

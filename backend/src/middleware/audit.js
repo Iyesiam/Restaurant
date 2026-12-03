@@ -54,6 +54,8 @@ const ACTIONS = {
   "PUT /admin/orders/:id/payment": "Marked an order's payment",
   "PUT /admin/orders/:id/rider": "Chose an order's rider",
   "POST /admin/orders/:id/updates": "Added a note or message on an order",
+  "PUT /admin/exchange-rates/:id": "Set an exchange rate",
+  "DELETE /admin/exchange-rates/:id": "Removed an exchange rate",
 };
 
 /** Removes secrets, and keeps the details short. */

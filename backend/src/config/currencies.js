@@ -1,0 +1,58 @@
+// Currencies. Menu prices are set and orders charged in Rwandan francs; every
+// other currency is for showing a customer what a price comes to in theirs,
+// at the rates head office keeps (exchange_rates: how many RWF one unit is
+// worth). The same approach as the INDIArts gallery.
+
+/** The currency every rate is measured against */
+export const BASE_CURRENCY = "RWF";
+
+/** Currencies a rate can be kept for, with their names (ISO 4217) */
+export const CURRENCY_NAMES = {
+  RWF: "Rwandan franc",
+  USD: "US dollar",
+  EUR: "Euro",
+  GBP: "British pound",
+  KES: "Kenyan shilling",
+  UGX: "Ugandan shilling",
+  TZS: "Tanzanian shilling",
+  BIF: "Burundian franc",
+  CDF: "Congolese franc",
+  ETB: "Ethiopian birr",
+  ZAR: "South African rand",
+  NGN: "Nigerian naira",
+  GHS: "Ghanaian cedi",
+  XOF: "West African CFA franc",
+  XAF: "Central African CFA franc",
+  EGP: "Egyptian pound",
+  MAD: "Moroccan dirham",
+  AED: "UAE dirham",
+  SAR: "Saudi riyal",
+  QAR: "Qatari riyal",
+  INR: "Indian rupee",
+  CNY: "Chinese yuan",
+  JPY: "Japanese yen",
+  KRW: "South Korean won",
+  SGD: "Singapore dollar",
+  CAD: "Canadian dollar",
+  AUD: "Australian dollar",
+  NZD: "New Zealand dollar",
+  CHF: "Swiss franc",
+  SEK: "Swedish krona",
+  NOK: "Norwegian krone",
+  DKK: "Danish krone",
+  PLN: "Polish złoty",
+  TRY: "Turkish lira",
+  BRL: "Brazilian real",
+  ZMW: "Zambian kwacha",
+  MWK: "Malawian kwacha",
+  MZN: "Mozambican metical",
+  SSP: "South Sudanese pound",
+  BWP: "Botswana pula",
+  NAD: "Namibian dollar",
+  AOA: "Angolan kwanza",
+  DZD: "Algerian dinar",
+  TND: "Tunisian dinar",
+  MXN: "Mexican peso",
+  HKD: "Hong Kong dollar",
+  ILS: "Israeli shekel",
+};

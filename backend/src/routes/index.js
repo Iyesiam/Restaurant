@@ -1,6 +1,7 @@
 import authRoutes from "./authRoutes.js";
 import adminRoutes from "./adminRoutes.js";
 import branchRoutes from "./branchRoutes.js";
+import exchangeRateRoutes from "./exchangeRateRoutes.js";
 import healthRoutes from "./healthRoutes.js";
 import menuRoutes from "./menuRoutes.js";
 import meRoutes from "./meRoutes.js";
@@ -17,5 +18,6 @@ export const guardedRouters = {
   "/admin/orders": orderRoutes,
   "/admin/branches": branchRoutes,
   "/admin/menu": menuRoutes,
+  "/admin/exchange-rates": exchangeRateRoutes,
   "/admin": adminRoutes,
 };
