@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Bike, ChefHat, FileClock, KeyRound, LayoutDashboard, QrCode, ReceiptText, Settings, ShieldCheck, UserRound, UsersRound } from "lucide-react";
+import { Bike, BookOpen, ChefHat, ClipboardList, Coins, FileClock, KeyRound, LayoutDashboard, QrCode, ReceiptText, Settings, ShieldCheck, Store, UserRound, UsersRound } from "lucide-react";
 import { P } from "./permissions";
 import type { Me } from "./types";
 
@@ -32,6 +32,15 @@ export const NAVIGATION: NavGroup[] = [
       { name: "Kitchen", href: "/kitchen", icon: ChefHat, anyPermission: [P.WORK_ORDERS, P.MANAGE_ORDERS] },
       { name: "Deliveries", href: "/deliveries", icon: Bike, anyPermission: [P.WORK_ORDERS, P.MANAGE_ORDERS] },
       { name: "Tables", href: "/tables", icon: QrCode, anyPermission: [P.WORK_ORDERS, P.MANAGE_ORDERS, P.MANAGE_BRANCHES] },
+      { name: "Branch menu", href: "/branch-menu", icon: ClipboardList, anyPermission: [P.MANAGE_MENU, P.MANAGE_AVAILABILITY] },
+    ],
+  },
+  {
+    label: "Menu and branches",
+    items: [
+      { name: "Menu", href: "/menu", icon: BookOpen, permission: P.MANAGE_MENU },
+      { name: "Branches", href: "/branches", icon: Store, permission: P.MANAGE_BRANCHES },
+      { name: "Exchange rates", href: "/exchange-rates", icon: Coins, anyPermission: [P.VIEW_EXCHANGE_RATES, P.MANAGE_EXCHANGE_RATES] },
     ],
   },
   {

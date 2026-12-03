@@ -12,15 +12,18 @@ const KEY = "servia:staff-branch";
  * branch; head office picks one, or every branch (null), remembered on this
  * device across the board, the kitchen and the deliveries.
  */
-export function useBranchScope() {
+export function useBranchScope(headOfficePermission: string = P.MANAGE_ORDERS) {
   const { user, can } = useAuth();
-  const headOffice = can(P.MANAGE_ORDERS);
+  const headOffice = can(headOfficePermission);
   const branches = useBranchList();
   const [picked, setPicked] = useState<number | null>(null);
   const [ready, setReady] = useState(!headOffice);
 
   useEffect(() => {
     if (!headOffice) return;
+    // a link can choose the branch (?branch=3), which is then remembered
+    const linked = Number(new URLSearchParams(window.location.search).get("branch"));
+    if (Number.isInteger(linked) && linked > 0) localStorage.setItem(KEY, String(linked));
     const saved = Number(localStorage.getItem(KEY));
     setPicked(Number.isInteger(saved) && saved > 0 ? saved : null);
     setReady(true);
