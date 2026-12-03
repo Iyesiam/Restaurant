@@ -17,7 +17,8 @@ Built on the same foundation as RoadAlert, HelpDesk and DoDs: the same structure
 | Currencies | Done (API): the menu and orders are in RWF; head office keeps exchange rates (1 USD = 1,450 RWF) and chooses which currencies customers can switch to, to see prices in theirs (as the INDIArts gallery does) |
 | Staff orders | Done (API): each branch's board, most urgent first; forward along the order's way (accepted, preparing, ready, on the way, served/collected/delivered) or cancelled with a reason; riders of the branch; payment at the counter or on delivery; notes or replies |
 | Ordering website | Done: choosing a branch (open, busy or closed, and when it opens), a branch's menu (banner, pick-up or delivery, search, category tiles, popular dishes, dish cards), choosing a dish's options in a sheet, the cart (beside the menu on wide screens, a sheet on phones), checkout (now or a later time when open, delivery to a pin on the map, details filled in for signed-in customers), the orders placed from this phone; prices in the customer's currency |
-| Still to come | Following an order, the staff console, menu and branch pages, dashboards and exports, the landing page; with the owner's accounts: MoMo and Airtel Money payments, SMS |
+| Following an order | Done: the order's private page (`/o/…`): where it is now in words and when it should be ready, its steps with their times, updating by itself; the table, the counter or the delivery address with the rider; what was ordered and how it is paid; messages with the branch; cancel before it is accepted; share the link; order again. Lost the link: find it again by reference and phone (`/track`) |
+| Still to come | The staff console, menu and branch pages, dashboards and exports, the landing page; with the owner's accounts: MoMo and Airtel Money payments, SMS |
 
 ## How an order goes
 
@@ -79,7 +80,7 @@ The browser only talks to the website: `/api/*` is forwarded to the backend, so 
 
 | Who | Pages |
 |---|---|
-| Anyone, no account | The branches (`/order`), a branch's menu (`/b/…`), a table's QR code (`/t/…`), checkout, the orders placed from this phone (`/orders`) |
+| Anyone, no account | The branches (`/order`), a branch's menu (`/b/…`), a table's QR code (`/t/…`), checkout, the orders placed from this phone (`/orders`), an order's page (`/o/…`), finding an order again (`/track`) |
 | Everyone signed in | Home, My profile, Settings (light or dark mode, accent colour) |
 | Head office | Users, Roles, Permissions, Audit log (the orders board, menu and branch pages come next) |
 
