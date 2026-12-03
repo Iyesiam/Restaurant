@@ -163,6 +163,19 @@ export function BranchMenu({ branch, categories, table = null }: { branch: Publi
     if (removed.length) toast.error(`No longer available, taken out of your cart: ${removed.join(", ")}`);
   }, [cart, branch, table, categories, modes, toast]);
 
+  // "?dish=12" (from the landing page) opens that dish once; the address then drops it
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const id = Number(url.searchParams.get("dish"));
+    if (!id) return;
+    for (const c of categories) {
+      const dish = c.dishes.find((d) => d.id === id);
+      if (dish && !dish.soldOut) setOpen({ dish, icon: c.icon });
+    }
+    url.searchParams.delete("dish");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, [categories]);
+
   const startHere = () => {
     cart.begin({ id: branch.id, slug: branch.slug, name: branch.name }, table, table ? "dine_in" : modes[0]);
     setElsewhere(null);

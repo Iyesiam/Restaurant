@@ -170,3 +170,25 @@ test("a deactivated branch leaves the list, and its tables' QR codes stop workin
   // customers cannot reach head office's pages
   assert.equal((await api("GET", "/admin/branches", { token: customer.token })).status, 403);
 });
+
+test("the landing page's highlights: popular dishes on sale somewhere, lowest price, where to get them", async () => {
+  const star = await makeDish(admin.token, { name: "House platter", category: "Mains", price: 15000, isFeatured: true });
+  const hidden = await makeDish(admin.token, { name: "Secret stew", category: "Mains", price: 8000 });
+  await api("PUT", `/admin/menu/branches/${other.id}/dishes/${star.id}`, { token: admin.token, body: { price: 14000 } });
+  // off both menus: not shown
+  for (const b of [main, other]) await api("PUT", `/admin/menu/branches/${b.id}/dishes/${hidden.id}`, { token: admin.token, body: { isListed: false } });
+
+  const res = await api("GET", "/public/highlights");
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.branches.map((b) => b.name).sort(), ["Kimironko", "Remera"]);
+  const first = res.body.dishes[0];
+  assert.equal(first.isFeatured, true);
+  const platter = res.body.dishes.find((d) => d.name === "House platter");
+  assert.equal(platter.price, 14000);
+  assert.deepEqual(platter.branchSlugs, ["kimironko", "remera"]);
+  assert.equal(res.body.dishes.some((d) => d.name === "Secret stew"), false);
+  // sold out at one branch: only the other is offered
+  await api("PUT", `/admin/menu/branches/${main.id}/dishes/${star.id}`, { token: admin.token, body: { soldOut: true } });
+  assert.deepEqual((await api("GET", "/public/highlights")).body.dishes.find((d) => d.name === "House platter").branchSlugs, ["remera"]);
+  await api("PUT", `/admin/menu/branches/${main.id}/dishes/${star.id}`, { token: admin.token, body: { soldOut: false } });
+});

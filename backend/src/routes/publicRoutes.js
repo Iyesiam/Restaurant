@@ -23,6 +23,7 @@ const conversationLimiter = limiter(env.conversationRateLimit, "messages");
 
 router.get("/currencies", asyncHandler(pub.currencies));
 router.get("/branches", asyncHandler(pub.branches));
+router.get("/highlights", asyncHandler(pub.highlights));
 router.get("/branches/:slug", asyncHandler(pub.branchWithMenu));
 router.get("/tables/:qrKey", asyncHandler(pub.table));
 // someone signed in has the order in their account too

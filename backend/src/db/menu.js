@@ -222,3 +222,41 @@ export async function setBranchDish(branchId, dishId, { isListed, soldOut, price
   );
   return next;
 }
+
+/**
+ * For the landing page: the dishes to show off, popular ones first, then the
+ * most ordered in the last 30 days. Only dishes on sale somewhere now: active,
+ * in an active category, listed and not sold out at an active branch. Each
+ * comes with its lowest price and the branches (slugs) that serve it.
+ */
+export async function popularDishes(limit = 10) {
+  const [rows] = await pool.query(
+    `SELECT d.id, d.name, d.description, c.icon AS categoryIcon, ph.public_key AS photoKey, d.calories, d.serves,
+            d.is_vegetarian AS isVegetarian, d.is_spicy AS isSpicy, d.is_featured AS isFeatured,
+            MIN(COALESCE(bd.price, d.price)) AS price,
+            GROUP_CONCAT(DISTINCT b.slug ORDER BY b.name SEPARATOR ',') AS branchSlugs,
+            (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi INNER JOIN orders o ON o.id = oi.order_id
+              WHERE oi.dish_id = d.id AND o.status = 'completed' AND o.created_at >= NOW() - INTERVAL 30 DAY) AS sold
+     FROM dishes d
+     INNER JOIN menu_categories c ON c.id = d.category_id
+     LEFT JOIN uploads ph ON ph.id = d.photo_id
+     INNER JOIN branches b ON b.is_active = 1 AND b.deleted_at IS NULL
+     LEFT JOIN branch_dishes bd ON bd.dish_id = d.id AND bd.branch_id = b.id
+     WHERE d.deleted_at IS NULL AND d.is_active = 1 AND c.deleted_at IS NULL AND c.is_active = 1
+       AND COALESCE(bd.is_listed, 1) = 1 AND COALESCE(bd.sold_out, 0) = 0
+     GROUP BY d.id, d.name, d.description, c.icon, ph.public_key, d.calories, d.serves, d.is_vegetarian, d.is_spicy, d.is_featured, d.sort_order
+     ORDER BY d.is_featured DESC, sold DESC, (ph.public_key IS NULL), d.sort_order, d.name
+     LIMIT ?`,
+    [limit],
+  );
+  return rows.map(({ photoKey, branchSlugs, sold, ...d }) => ({
+    ...d,
+    price: Number(d.price),
+    photoUrl: photoUrl(photoKey),
+    isVegetarian: !!d.isVegetarian,
+    isSpicy: !!d.isSpicy,
+    isFeatured: !!d.isFeatured,
+    sold: Number(sold),
+    branchSlugs: branchSlugs ? branchSlugs.split(",") : [],
+  }));
+}

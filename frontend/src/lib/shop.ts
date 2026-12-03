@@ -129,3 +129,20 @@ export const categoryIcon = (icon: string | null | undefined): LucideIcon => CAT
 export const BreakfastIcon = EggFried;
 
 export const MODE_LABEL: Record<Mode, string> = { dine_in: "At the table", pickup: "Pick-up", delivery: "Delivery" };
+
+/** A dish the landing page shows off: its lowest price, and the branches (by slug) that serve it now. */
+export type HighlightDish = {
+  id: number;
+  name: string;
+  description: string | null;
+  categoryIcon: string | null;
+  calories: number | null;
+  serves: number | null;
+  isVegetarian: boolean;
+  isSpicy: boolean;
+  isFeatured: boolean;
+  price: number;
+  photoUrl: string | null;
+  sold: number;
+  branchSlugs: string[];
+};

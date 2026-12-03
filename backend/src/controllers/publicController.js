@@ -1,7 +1,7 @@
 import { P } from "../config/permissions.js";
 import { activeBranches, findBranch, findBranchBySlug, findTableByQr } from "../db/branches.js";
 import { publicCurrencies } from "../db/exchangeRates.js";
-import { branchMenu } from "../db/menu.js";
+import { branchMenu, popularDishes } from "../db/menu.js";
 import { REFERENCE_RE, addUpdate, findKeyByPhone, findOrder, findOrderByKey, lockOrder, ordersOf, setStatus } from "../db/orders.js";
 import { withTransaction } from "../db/pool.js";
 import { branchState } from "../services/branchState.js";
@@ -45,6 +45,12 @@ export async function currencies(req, res) {
 // GET /public/branches
 export async function branches(req, res) {
   res.json({ branches: (await activeBranches()).map(forPublic) });
+}
+
+// GET /public/highlights — for the landing page: the branches, and the dishes to show off
+export async function highlights(req, res) {
+  const [list, dishes] = await Promise.all([activeBranches(), popularDishes(10)]);
+  res.json({ branches: list.map(forPublic), dishes });
 }
 
 // GET /public/branches/:slug — the branch and its menu

@@ -219,7 +219,7 @@
   }
 }
 
-/* ── The landing page (app/page.tsx, components/landing/Coverflow.tsx) ── */
+/* ── The landing page (app/page.tsx, components/landing/HeroSlides.tsx) ── */
 /* The slide in the middle lends the page its colours: three variables on <html>,
    registered as colours so a change fades rather than jumps */
 @property --land-1 { syntax: "<color>"; inherits: true; initial-value: #10223a; }
