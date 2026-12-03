@@ -12,7 +12,7 @@ function Tile({ icon, tone, label, value, hint }: { icon: LucideIcon; tone: Icon
       <IconCircle icon={icon} size="xl" tone={tone} />
       <div className="min-w-0">
         <p className="truncate text-xs text-muted">{label}</p>
-        <p className="truncate text-lg leading-tight font-semibold whitespace-nowrap text-ink tabular-nums sm:text-xl">{value}</p>
+        <p className={`truncate leading-tight font-semibold whitespace-nowrap text-ink tabular-nums ${value.length > 9 ? "text-base sm:text-lg" : "text-lg sm:text-xl"}`}>{value}</p>
         {hint && <p className="truncate text-[11px] text-muted">{hint}</p>}
       </div>
     </div>

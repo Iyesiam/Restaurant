@@ -82,24 +82,14 @@ export function newDocument({ title, footer, layout = "portrait" }) {
 
 export const contentWidth = (doc) => doc.page.width - doc.page.margins.left - doc.page.margins.right;
 
-/** Servia's mark: a siren (lucide's), white in an accent circle of `size` points at (x, y). */
+/** Servia's mark: a knife and fork, crossed (lucide's), white in an accent circle of `size` points at (x, y). */
 export function drawMark(doc, x, y, size = 26) {
   doc.save();
   doc.circle(x + size / 2, y + size / 2, size / 2).fill(C.brand);
   const s = (size * 0.56) / 24;
   doc.translate(x + size * 0.22, y + size * 0.22).scale(s);
   doc.lineWidth(2.2).lineCap("round").lineJoin("round").strokeColor("#ffffff");
-  for (const d of [
-    "M7 18v-6a5 5 0 1 1 10 0v6",
-    "M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z",
-    "M21 12h1",
-    "M18.5 4.5 18 5",
-    "M2 12h1",
-    "M12 2v1",
-    "m4.929 4.929.707.707",
-    "M12 12v6",
-  ])
-    doc.path(d).stroke();
+  for (const d of ["m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8", "M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7", "m2.1 21.8 6.4-6.3", "m19 5-7 7"]) doc.path(d).stroke();
   doc.restore();
 }
 

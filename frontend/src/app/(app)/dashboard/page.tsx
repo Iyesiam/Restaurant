@@ -9,6 +9,7 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { IconCircle } from "@/components/ui/IconCircle";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Bone } from "@/components/ui/Skeleton";
+import { SalesGlance } from "@/components/dashboard/SalesGlance";
 import { SummaryTiles } from "@/components/orders/SummaryTiles";
 import { useBranchScope } from "@/components/orders/useBranchScope";
 import { api, query } from "@/lib/api";
@@ -121,12 +122,18 @@ function StaffHome() {
           </ul>
         </div>
       )}
-      {!works && <p className="rounded-card bg-surface p-6 text-sm text-muted shadow-card">Your pages are in the menu on the left.</p>}
+      {can(P.VIEW_STATISTICS) && (
+        <div className="mt-5">
+          <SalesGlance branchId={scope.headOffice ? scope.branchId : null} />
+        </div>
+      )}
+      {!works && !can(P.VIEW_STATISTICS) && <p className="rounded-card bg-surface p-6 text-sm text-muted shadow-card">Your pages are in the menu on the left.</p>}
     </>
   );
 }
 
 export default function DashboardPage() {
-  const { can } = useAuth();
-  return can(P.PLACE_ORDERS) ? <CustomerHome /> : <StaffHome />;
+  const { user } = useAuth();
+  // the super admin holds every permission, ordering included: the tier says who is a customer
+  return user.tier === "customer" ? <CustomerHome /> : <StaffHome />;
 }

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Bike, BookOpen, ChefHat, ClipboardList, Coins, FileClock, KeyRound, LayoutDashboard, QrCode, ReceiptText, Settings, ShieldCheck, Store, UserRound, UsersRound } from "lucide-react";
+import { Bike, BookOpen, ChartColumn, ChefHat, ClipboardList, Coins, FileClock, KeyRound, LayoutDashboard, QrCode, ReceiptText, Settings, ShieldCheck, Store, UserRound, UsersRound } from "lucide-react";
 import { P } from "./permissions";
 import type { Me } from "./types";
 
@@ -23,7 +23,10 @@ export type NavGroup = { label: string; items: NavItem[] };
 export const NAVIGATION: NavGroup[] = [
   {
     label: "Overview",
-    items: [{ name: "Home", href: "/dashboard", icon: LayoutDashboard }],
+    items: [
+      { name: "Home", href: "/dashboard", icon: LayoutDashboard },
+      { name: "Statistics", href: "/statistics", icon: ChartColumn, permission: P.VIEW_STATISTICS },
+    ],
   },
   {
     label: "Service",

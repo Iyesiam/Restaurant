@@ -15,6 +15,7 @@ export function Tile({
   note,
   tone = "subtle",
   href,
+  className,
 }: {
   icon: LucideIcon;
   label: string;
@@ -22,8 +23,13 @@ export function Tile({
   note: string;
   tone?: "subtle" | "ink";
   href?: string;
+  className?: string;
 }) {
   const ink = tone === "ink";
+  const shown = typeof value === "number" ? formatNumber(value) : value;
+  // money and other long values step down a size so they stay on one line
+  const long = shown.length > 9;
+  const size = ink ? (long ? "text-2xl sm:text-3xl" : "text-4xl sm:text-5xl") : long ? "text-xl text-ink sm:text-2xl" : "text-3xl text-ink";
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">
@@ -31,14 +37,12 @@ export function Tile({
         <IconCircle icon={href ? ArrowUpRight : icon} size="lg" tone={ink ? "inherit" : "surface"} />
       </div>
       <div className="mt-5">
-        <p className={`font-semibold tracking-tight tabular-nums ${ink ? "text-4xl sm:text-5xl" : "text-3xl text-ink"}`}>
-          {typeof value === "number" ? formatNumber(value) : value}
-        </p>
+        <p className={`font-semibold tracking-tight whitespace-nowrap tabular-nums ${size}`}>{shown}</p>
         <p className={`mt-1 text-xs ${ink ? "text-on-ink/70" : "text-muted"}`}>{note}</p>
       </div>
     </>
   );
-  const look = cn("flex flex-col justify-between rounded-[20px] p-4", ink ? "bg-ink text-on-ink" : "bg-subtle");
+  const look = cn("flex min-w-0 flex-col justify-between rounded-[20px] p-4", ink ? "bg-ink text-on-ink" : "bg-subtle", className);
   return href ? (
     <Link href={href} className={cn(look, "transition-transform hover:-translate-y-0.5")}>
       {body}

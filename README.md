@@ -20,7 +20,8 @@ Built on the same foundation as RoadAlert, HelpDesk and DoDs: the same structure
 | Following an order | Done: the order's private page (`/o/…`): where it is now in words and when it should be ready, its steps with their times, updating by itself; the table, the counter or the delivery address with the rider; what was ordered and how it is paid; messages with the branch; cancel before it is accepted; share the link; order again. Lost the link: find it again by reference and phone (`/track`) |
 | Staff console | Done: the orders board (counts for today, new orders in columns with a sound and a count in the menu, one tap for each step, pausing new orders in a rush, every order searchable and exported to a spreadsheet); each order's page (its steps, skip ahead, cancel with a reason the customer reads, payment taken or refunded, the rider, notes for staff or replies to the customer); the kitchen screen (big tickets, oldest first, full screen); deliveries on a map beside their list; tables with their QR codes, printed four to a page. Head office picks a branch or sees them all; branch staff see their own |
 | Menu and branch pages | Done: the menu (dishes with search, filters, sorting and a spreadsheet export; one form for a dish with its photo, tags and choices; categories with their icons; each dish's page with how every branch serves it); a branch's menu (`/branch-menu`: staff mark what has run out; head office also leaves a dish off a branch or sets the branch's own price); branches (list, one form with a pin on the map, ways to order, delivery area and fee, opening hours and a photo; each branch's page with its hours and map); exchange rates with a price check. Everything has activate, deactivate, delete and restore, each confirmed first |
-| Still to come | Dashboards and exports, the landing page; with the owner's accounts: MoMo and Airtel Money payments, SMS |
+| Statistics | Done: sales and orders over a period (today, 7, 30 or 90 days, this month, or chosen dates), for every branch or one, and every way of ordering or one: sales, orders, average order, cancellations, dishes sold, time to accept and to prepare, ready on time; sales day by day, the busiest days and hours, ways of ordering, best-selling dishes and categories, each branch, why orders were cancelled. The same as an Excel workbook (a sheet per breakdown and every order) and a PDF report. Head office's home shows the last 7 days |
+| Still to come | The landing page; with the owner's accounts: MoMo and Airtel Money payments, SMS |
 
 ## How an order goes
 
@@ -85,7 +86,7 @@ The browser only talks to the website: `/api/*` is forwarded to the backend, so 
 | Anyone, no account | The branches (`/order`), a branch's menu (`/b/…`), a table's QR code (`/t/…`), checkout, the orders placed from this phone (`/orders`), an order's page (`/o/…`), finding an order again (`/track`) |
 | Everyone signed in | Home, My profile, Settings (light or dark mode, accent colour) |
 | Branch staff | Orders (`/board`), Kitchen, Deliveries, Tables (QR codes to print), Branch menu (marking dishes sold out): their branch only |
-| Head office | The same for any branch or all of them, plus Menu (`/menu`), Branches (`/branches`), Exchange rates, a branch's own prices and dishes, Users, Roles, Permissions, Audit log |
+| Head office | The same for any branch or all of them, plus Statistics (`/statistics`, with Excel and PDF), Menu (`/menu`), Branches (`/branches`), Exchange rates, a branch's own prices and dishes, Users, Roles, Permissions, Audit log |
 
 ## Roles and permissions
 
